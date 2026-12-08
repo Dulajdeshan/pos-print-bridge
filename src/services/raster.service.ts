@@ -66,8 +66,12 @@ export async function renderHtmlToBitmap(
           img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })
         ));
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // Measure the body, not documentElement.scrollHeight: the latter is
+        // never less than the viewport (one capture slice), which padded
+        // short receipts like KOTs with blank paper up to the slice height.
+        const rect = document.body.getBoundingClientRect();
         return {
-          height: Math.ceil(document.documentElement.scrollHeight),
+          height: Math.max(1, Math.ceil(rect.bottom + window.scrollY)),
           dpr: window.devicePixelRatio,
           vh: window.innerHeight,
         };
